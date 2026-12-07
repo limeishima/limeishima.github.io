@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>红韵川陕 · 微信小程序 H5 一比一复刻</title>
+<style>
+/* ============================================================
+   1. 手机外壳 / 微信原生框架（状态栏、导航栏、胶囊、tabBar）
+   ============================================================ */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background: radial-gradient(circle at 50% 0%, #f5ece9 0%, #e3d6d4 55%, #d3c4c3 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #35272a;
+}
+.device {
+  position: relative;
+  flex-shrink: 0;
+  width: 375px;
+  height: 812px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 46px;
+  background: #fdf6f3;
+  box-shadow: 0 0 0 11px #17181c, 0 0 0 12px #45464c, 0 26px 60px rgba(35, 8, 14, .38), 0 6px 16px rgba(35, 8, 14, .2);
+}
+/* 刘海 */
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 164px; height: 29px; z-index: 60;
+  border-radius: 0 0 18px 18px; background: #17181c;
+}
+.notch::after {
+  content: ""; position: absolute; right: 26px; top: 11px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #24262c; box-shadow: 0 0 2px rgba(120,140,180,.5);
+}
+/* 状态栏 */
+.status-bar {
+  flex-shrink: 0; height: 44px; padding: 0 22px 0 30px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #c8102e; color: #fff; z-index: 50;
+}
+.sb-time { font-size: 14px; font-weight: 600; letter-spacing: .3px; font-variant-numeric: tabular-nums; }
+.sb-icons { display: flex; align-items: center; gap: 5px; }
+.sb-icons svg { display: block; }
+/* 微信导航栏 */
+.nav-bar {
+  position: relative; flex-shrink: 0; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: #c8102e; z-index: 50;
+}
+.nav-title { font-size: 16px; font-weight: 500; color: #fff; letter-spacing: .5px; }
+.nav-back {
+  position: absolute; left: 8px; top: 0; height: 44px; width: 40px;
+  display: none; align-items: center; justify-content: center;
+  font-size: 30px; line-height: 1; color: #fff; cursor: pointer;
+}
+.device.sub-page .nav-back { display: flex; }
+.capsule {
+  position: absolute; right: 10px; top: 6px;
+  width: 87px; height: 32px; display: flex; align-items: center;
+  border: 1px solid rgba(255,255,255,.38); border-radius: 16px;
+  background: rgba(255,255,255,.06);
+}
+.capsule .half { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; }
+.capsule .sep { width: 1px; height: 18px; background: rgba(255,255,255,.32); }
+.cp-dots { display: flex; gap: 3px; }
+.cp-dots i { width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.cp-ring {
+  position: relative; width: 16px; height: 16px;
+  border: 1.5px solid #fff; border-radius: 50%;
+}
+.cp-ring::after {
+  content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 5px; height: 5px; border-radius: 50%; background: #fff;
+}
+/* 页面滚动区 */
+.screen {
+  position: relative; flex: 1; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  background: #fdf6f3;
+}
+.screen::-webkit-scrollbar { display: none; }
+.page { display: none; min-height: 100%; }
+.page.active { display: block; }
+/* tabBar */
+.tabbar {
+  flex-shrink: 0; height: 50px; display: flex;
+  border-top: 1px solid #f0e4e6; background: #ffffff;
+}
+.tabbar.hidden { display: none; }
+.tab-item {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #8a7377; cursor: pointer; user-select: none;
+}
+.tab-item.on { color: #c8102e; font-weight: 600; }
+/* 底部安全区 / Home Indicator */
+.bottom-safe {
+  flex-shrink: 0; height: 34px; display: flex; align-items: center; justify-content: center;
+  background: #ffffff;
+}
+.device.sub-page .bottom-safe { background: #fdf6f3; }
+.home-bar { width: 134px; height: 5px; border-radius: 3px; background: #1c1c1e; }
+/* 购物车结算栏（覆盖小程序 fixed 定位，锚定在手机屏幕内） */
+#cartBar {
+  display: none; position: absolute; left: 0; right: 0; bottom: 34px; z-index: 40;
+  padding: 9px 12px; border-top: 1px solid #f2dfe2; background: #ffffff;
+  box-shadow: 0 -4px 12px rgba(120, 20, 35, .06);
+}
+#cartBar.show { display: flex; align-items: center; justify-content: space-between; }
+/* 微信风格 Toast */
+.toast {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  z-index: 120; min-width: 120px; max-width: 240px; padding: 16px 18px;
+  border-radius: 10px; background: rgba(0,0,0,.8); color: #fff;
+  font-size: 14px; line-height: 1.5; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.toast.show { opacity: 1; }
+.toast .t-icon {
+  display: block; width: 34px; height: 34px; margin: 0 auto 8px;
+  border: 2px solid #fff; border-radius: 50%; position: relative;
+}
+.toast .t-icon::after {
+  content: ""; position: absolute; left: 10px; top: 5px;
+  width: 8px; height: 15px; border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(42deg);
+}
+/* 微信风格 Modal */
+.modal-mask {
+  position: absolute; inset: 0; z-index: 110; display: none;
+  align-items: center; justify-content: center; background: rgba(0,0,0,.5);
+}
+.modal-mask.show { display: flex; }
+.modal-box {
+  width: 280px; border-radius: 14px; overflow: hidden; background: #fff;
+  box-shadow: 0 10px 40px rgba(0,0,0,.18);
+}
+.modal-title { padding: 26px 20px 0; font-size: 17px; font-weight: 600; text-align: center; color: #1a1a1a; }
+.modal-content { padding: 12px 22px 22px; font-size: 14px; line-height: 1.7; text-align: center; color: #666; }
+.modal-input {
+  display: none; width: calc(100% - 44px); margin: 0 22px 8px; padding: 8px 10px;
+  border: 1px solid #e5e5e5; border-radius: 4px; font-size: 13px; outline: none;
+}
+.modal-input:focus { border-color: #c8102e; }
+.modal-btns { display: flex; border-top: 1px solid #e8e8e8; }
+.modal-btn {
+  flex: 1; height: 48px; line-height: 48px; text-align: center;
+  font-size: 17px; color: #000; background: #fff; cursor: pointer;
+}
+.modal-btn + .modal-btn { border-left: 1px solid #e8e8e8; }
+.modal-btn.confirm { color: #c8102e; font-weight: 600; }
+
+/* ============================================================
+   2. 小程序原始 WXSS（rpx → px，按页面作用域隔离）由脚本注入
+   ============================================================ */
+/* ===== app.wxss（全局） ===== */
+.screen {
+  background: #fdf6f3;
+  color: #35272a;
+  font-size: 14px;
+  line-height: 1.65;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+view,
+text,
+image,
+button,
+scroll-view {
+  box-sizing: border-box;
+}
+
+.container {
+  padding: 12px 12px 30px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(160, 40, 55, 0.07);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 20px 2px 10px;
+}
+
+.section-title {
+  position: relative;
+  padding-left: 9px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #2c1d20;
+}
+
+.section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 4px;
+  background: #c8102e;
+}
+
+.section-sub {
+  font-size: 12px;
+  color: #a06b73;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 499.5px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tag-red {
+  background: #fdecef;
+  color: #c8102e;
+  border: 0.5px solid #f5ccd4;
+}
+
+.kw {
+  display: inline-block;
+  margin: 0 5px 5px 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #8d0a1d;
+  background: #fff2f4;
+}
+
+.chip {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 5px 13px;
+  border-radius: 499.5px;
+  font-size: 12px;
+  color: #8c7075;
+  background: #ffffff;
+  border: 0.5px solid #efd9dd;
+}
+
+.chip-on {
+  color: #ffffff;
+  background: #c8102e;
+  border-color: #c8102e;
+  font-weight: 600;
+}
+
+.filter-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.filter-row {
+  padding: 3px 1px 6px;
+}
+
+.ph {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #c8102e 0%, #8d0a1d 100%);
+}
+
+.ph::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  top: -20px;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ph-img {
+  width: 100%;
+  height: 100%;
+}
+
+.ph-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 7px;
+  border: 0.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 499.5px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+}
+
+.price {
+  font-size: 17px;
+  font-weight: 700;
+  color: #c8102e;
+}
+
+.price-symbol {
+  margin-right: 1px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.price-old {
+  margin-left: 4px;
+  font-size: 11px;
+  color: #b0a0a3;
+  text-decoration: line-through;
+}
+
+.btn-red {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 499.5px;
+  font-size: 14px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #d21a37, #a80c24);
+  box-shadow: 0 4px 9px rgba(200, 16, 46, 0.22);
+}
+
+.btn-red::after {
+  border: none;
+}
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 29px;
+  margin: 0;
+  padding: 0 11px;
+  border: none;
+  border-radius: 499.5px;
+  font-size: 12px;
+  line-height: 1;
+  color: #ffffff;
+  background: #c8102e;
+}
+
+.btn-add::after {
+  border: none;
+}
+
+.mock-note {
+  margin-top: 18px;
+  padding: 10px;
+  border-top: 0.5px dashed #e8d5d8;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #9c8b8e;
+  text-align: center;
+}
+
+
+/* ===== pages/index/index.wxss（作用域 .page-index） ===== */
+.page-index .hero {
+  position: relative;
+  overflow: hidden;
+  padding: 17px 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #b80d27 0%, #970a1f 52%, #6f0615 100%);
+  box-shadow: 0 9px 18px rgba(140, 9, 28, 0.25);
+}.page-index .hero::before {
+  content: "";
+  position: absolute;
+  right: -45px;
+  bottom: -65px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+}.page-index .hero::after {
+  content: "";
+  position: absolute;
+  right: 30px;
+  top: -55px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}.page-index .hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}.page-index .hero-eyebrow {
+  flex: 1;
+  padding-right: 8px;
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.8);
+}.page-index .hero-seal {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 4px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #ffe9ec;
+}.page-index .hero-title {
+  display: block;
+  margin-top: 13px;
+  font-size: 33px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  color: #ffffff;
+  text-shadow: 0 3px 9px rgba(60, 0, 8, 0.35);
+}.page-index .hero-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.9);
+}.page-index .hero-desc {
+  display: block;
+  margin-top: 11px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.78);
+}.page-index .hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}.page-index .hero-chip {
+  margin: 0 7px 5px 0;
+  padding: 3px 9px;
+  border: 0.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 499.5px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.92);
+}.page-index .stat-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  margin-top: -11px;
+  padding: 12px 6px;
+}.page-index .stat-item {
+  flex: 1;
+  text-align: center;
+}.page-index .stat-item + .stat-item {
+  border-left: 0.5px dashed #f0dade;
+}.page-index .stat-num {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: #c8102e;
+}.page-index .stat-label {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: #9a7a80;
+}.page-index .grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -4px;
+}.page-index .grid-item {
+  position: relative;
+  width: calc(50% - 8px);
+  margin: 0 4px 8px;
+  padding: 12px 10px;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(160, 40, 55, 0.06);
+}.page-index .grid-icon {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 7px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 32px;
+  text-align: center;
+  color: #c8102e;
+  background: #fdecef;
+}.page-index .grid-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c1d20;
+}.page-index .grid-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-index .grid-badge {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 8.5px;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  color: #ffffff;
+  background: #c8102e;
+}.page-index .story-card {
+  display: flex;
+  padding: 10px;
+}.page-index .story-cover {
+  flex-shrink: 0;
+  width: 100px;
+  height: 116px;
+  border-radius: 7px;
+}.page-index .story-body {
+  flex: 1;
+  padding-left: 11px;
+}.page-index .story-meta {
+  display: flex;
+  align-items: center;
+}.page-index .story-place {
+  margin-left: 6px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-index .story-title {
+  display: block;
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #2c1d20;
+}.page-index .story-summary {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #7d686c;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}.page-index .story-keywords {
+  margin-top: 6px;
+}.page-index .goods-item {
+  display: flex;
+  margin-bottom: 9px;
+  padding: 9px;
+}.page-index .goods-cover {
+  flex-shrink: 0;
+  width: 92px;
+  height: 92px;
+  border-radius: 7px;
+}.page-index .goods-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 10px;
+}.page-index .goods-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c1d20;
+}.page-index .goods-origin {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9a8589;
+}.page-index .goods-red {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #a33744;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}.page-index .goods-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 5px;
+}.page-index .goods-price {
+  display: flex;
+  align-items: baseline;
+}.page-index .price-unit {
+  margin-left: 2px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-index .steps {
+  padding: 4px 12px;
+}.page-index .step {
+  display: flex;
+  align-items: flex-start;
+  padding: 11px 0;
+}.page-index .step + .step {
+  border-top: 0.5px dashed #f2e1e4;
+}.page-index .step-num {
+  flex-shrink: 0;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 29px;
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, #d21a37, #a80c24);
+}.page-index .step-info {
+  flex: 1;
+  padding-left: 10px;
+}.page-index .step-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c1d20;
+}.page-index .step-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #867073;
+}.page-index .why {
+  margin-top: 14px;
+  padding: 14px;
+  border: 0.5px solid #f3d8dc;
+  background: linear-gradient(160deg, #fffaf9 0%, #fff4f5 100%);
+}.page-index .why-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #8d0a1d;
+}.page-index .why-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: #6f585c;
+}.page-index .why-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}.page-index .why-tag {
+  margin: 0 6px 4px 0;
+  padding: 2px 8px;
+  border-radius: 499.5px;
+  font-size: 11px;
+  color: #c8102e;
+  background: #ffffff;
+  border: 0.5px solid #efc7ce;
+}.page-index .mine-entry {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 11px;
+}.page-index .mine-avatar {
+  flex-shrink: 0;
+  width: 41px;
+  height: 41px;
+  border-radius: 50%;
+}.page-index .mine-info {
+  flex: 1;
+  padding-left: 9px;
+}.page-index .mine-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #2c1d20;
+}.page-index .mine-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-index .mine-arrow {
+  font-size: 17px;
+  color: #c8102e;
+}
+
+
+/* ===== pages/story/story.wxss（作用域 .page-story） ===== */
+.page-story .story-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: 11px;
+  background: linear-gradient(140deg, #b70d26 0%, #900a1e 60%, #720615 100%);
+  box-shadow: 0 7px 15px rgba(140, 9, 28, 0.22);
+}.page-story .story-hero::after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  top: -40px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+}.page-story .sh-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.72);
+}.page-story .sh-title {
+  display: block;
+  margin-top: 6px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #ffffff;
+}.page-story .sh-desc {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.8);
+}.page-story .sh-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 9px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.66);
+}.page-story .sh-dot {
+  margin: 0 5px;
+}.page-story .filter-scroll {
+  margin-top: 12px;
+}.page-story .story-list {
+  margin-top: 2px;
+}.page-story .story {
+  margin-bottom: 9px;
+  overflow: hidden;
+}.page-story .story-head {
+  position: relative;
+  display: flex;
+  padding: 11px;
+}.page-story .story-thumb {
+  flex-shrink: 0;
+  width: 79px;
+  height: 99px;
+  border-radius: 6px;
+}.page-story .story-head-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 10px;
+  padding-right: 28px;
+}.page-story .story-meta {
+  display: flex;
+  align-items: center;
+}.page-story .story-place {
+  margin-left: 6px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-story .story-name {
+  display: block;
+  margin-top: 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #2c1d20;
+}.page-story .story-sum {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #7d686c;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}.page-story .story-toggle {
+  position: absolute;
+  top: 12px;
+  right: 11px;
+  padding: 1px 6px;
+  border-radius: 499.5px;
+  font-size: 10px;
+  color: #c8102e;
+  background: #fff1f3;
+}.page-story .story-detail {
+  padding: 10px 12px 13px;
+  border-top: 0.5px dashed #f1dfe2;
+  background: #fffdfd;
+}.page-story .story-p {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: #5f4a4e;
+  text-indent: 2em;
+}.page-story .story-keys {
+  margin-top: 8px;
+}.page-story .story-goods {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: #fff5f6;
+  border: 0.5px solid #f7dde1;
+}.page-story .story-goods-label {
+  display: block;
+  font-size: 11px;
+  color: #8d0a1d;
+  letter-spacing: 0.5px;
+}.page-story .story-goods-chips {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}.page-story .goods-chip {
+  margin: 4px 6px 0 0;
+  padding: 3px 9px;
+  border: 0.5px solid #eecbd1;
+  border-radius: 499.5px;
+  font-size: 11px;
+  color: #c8102e;
+  background: #ffffff;
+}.page-story .principle {
+  padding: 12px;
+}.page-story .principle-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -4px;
+}.page-story .principle-item {
+  width: 50%;
+  padding: 4px;
+}.page-story .principle-word {
+  display: block;
+  padding: 10px 0;
+  border: 0.5px solid #f1d2d8;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-align: center;
+  color: #c8102e;
+  background: #fff5f6;
+}.page-story .principle-text {
+  display: block;
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #6f585c;
+}.page-story .link-card {
+  display: flex;
+  align-items: center;
+  padding: 13px;
+  border: 0.5px solid #f3d8dc;
+  background: linear-gradient(150deg, #fffaf9, #fff2f4);
+}.page-story .link-left {
+  flex: 1;
+  padding-right: 8px;
+}.page-story .link-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8d0a1d;
+}.page-story .link-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #7a6468;
+}.page-story .link-arrow {
+  font-size: 20px;
+  color: #c8102e;
+}
+
+
+/* ===== pages/tour/tour.wxss（作用域 .page-tour） ===== */
+.page-tour .notice {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 9px;
+  border: 0.5px solid #f2d3d8;
+  background: linear-gradient(150deg, #fff9f8 0%, #fff1f3 100%);
+}.page-tour .notice-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: center;
+  color: #ffffff;
+  background: #c8102e;
+}.page-tour .notice-body {
+  flex: 1;
+}.page-tour .notice-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #8d0a1d;
+}.page-tour .notice-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #7a6468;
+}.page-tour .filter-scroll {
+  margin-top: 12px;
+}.page-tour .site-count {
+  display: block;
+  margin: 2px 0 8px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-tour .site {
+  margin-bottom: 9px;
+  padding: 13px;
+}.page-tour .site-head {
+  display: flex;
+  align-items: center;
+}.page-tour .site-index {
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+  color: #c8102e;
+  background: #fdecef;
+}.page-tour .site-head-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 8px;
+}.page-tour .site-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}.page-tour .site-name {
+  margin-right: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #2c1d20;
+}.page-tour .site-level {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-tour .site-intro {
+  display: block;
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #5f4a4e;
+}.page-tour .site-block {
+  margin-top: 9px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: #fdf8f8;
+}.page-tour .block-title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #c8102e;
+}.page-tour .point {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 3px;
+}.page-tour .point-dot {
+  flex-shrink: 0;
+  width: 4px;
+  height: 4px;
+  margin: 7px 6px 0 1px;
+  border-radius: 50%;
+  background: #c8102e;
+}.page-tour .point-text {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #6f585c;
+}.page-tour .site-tips {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-left: 3px solid #c8102e;
+  border-radius: 3px;
+  background: #fff6f7;
+}.page-tour .tips-title {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: #8d0a1d;
+}.page-tour .tips-text {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #6f585c;
+}.page-tour .site-foot {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 0.5px dashed #f0dcdf;
+}.page-tour .foot-duration {
+  display: block;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-tour .foot-goods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 3px;
+}.page-tour .foot-goods-label {
+  margin-right: 2px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-tour .goods-chip {
+  margin: 3px 5px 0 0;
+  padding: 3px 8px;
+  border: 0.5px solid #eed0d6;
+  border-radius: 499.5px;
+  font-size: 11px;
+  color: #c8102e;
+  background: #ffffff;
+}.page-tour .plan {
+  padding: 4px 12px;
+}.page-tour .plan-day {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 0;
+}.page-tour .plan-day + .plan-day {
+  border-top: 0.5px dashed #f1dfe2;
+}.page-tour .plan-tag {
+  flex-shrink: 0;
+  min-width: 46px;
+  height: 22px;
+  margin-top: 2px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 22px;
+  text-align: center;
+  color: #ffffff;
+  background: #c8102e;
+}.page-tour .plan-body {
+  flex: 1;
+  padding-left: 9px;
+}.page-tour .plan-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #2c1d20;
+}.page-tour .plan-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #6f585c;
+}.page-tour .travel-tips {
+  padding: 9px 12px;
+}.page-tour .tip-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 5px 0;
+}.page-tour .tip-index {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 2px 7px 0 0;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+  color: #c8102e;
+  background: #fdecef;
+}.page-tour .tip-text {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #6f585c;
+}
+
+
+/* ===== pages/shop/shop.wxss（作用域 .page-shop） ===== */
+.page-shop .shop-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 14px 13px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #b70d26 0%, #920a1e 62%, #740616 100%);
+  box-shadow: 0 7px 15px rgba(140, 9, 28, 0.22);
+}.page-shop .shop-hero::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -50px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}.page-shop .shop-hero-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}.page-shop .shop-hero-left {
+  flex: 1;
+  min-width: 0;
+  padding-right: 8px;
+}.page-shop .shop-title {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ffffff;
+}.page-shop .shop-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.82);
+}.page-shop .cart-chip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 499.5px;
+  background: rgba(255, 255, 255, 0.14);
+}.page-shop .cart-chip-icon {
+  width: 17px;
+  height: 17px;
+  margin-right: 4px;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 17px;
+  text-align: center;
+  color: #c8102e;
+  background: #ffffff;
+}.page-shop .cart-chip-text {
+  font-size: 11px;
+  color: #ffffff;
+}.page-shop .cart-chip-count {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 9px;
+  line-height: 15px;
+  color: #8d0a1d;
+  background: #ffe3e7;
+}.page-shop .shop-badges {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}.page-shop .shop-badge {
+  margin: 0 6px 4px 0;
+  padding: 3px 7px;
+  border-radius: 499.5px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.12);
+}.page-shop .filter-scroll {
+  margin-top: 12px;
+}.page-shop .product-count {
+  display: block;
+  margin: 2px 0 8px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-shop .product {
+  margin-bottom: 9px;
+  padding: 11px;
+}.page-shop .product-top {
+  display: flex;
+}.page-shop .product-img {
+  flex-shrink: 0;
+  width: 95px;
+  height: 100px;
+  border-radius: 7px;
+}.page-shop .product-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 10px;
+}.page-shop .product-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}.page-shop .product-name {
+  margin-right: 5px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #2c1d20;
+}.page-shop .product-line {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 11px;
+  color: #9a8589;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}.page-shop .product-price-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 4px;
+}.page-shop .sold {
+  margin-left: auto;
+  font-size: 10px;
+  color: #b0999d;
+}.page-shop .red-box {
+  margin-top: 9px;
+  padding: 10px;
+  border: 0.5px solid #f2d0d6;
+  border-left: 4px solid #c8102e;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #fff8f7 0%, #fff1f3 100%);
+}.page-shop .red-box-head {
+  display: flex;
+  align-items: center;
+}.page-shop .red-seal {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  color: #ffffff;
+  background: #c8102e;
+}.page-shop .red-title-wrap {
+  flex: 1;
+  padding-left: 6px;
+}.page-shop .red-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+  color: #8d0a1d;
+}.page-shop .red-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: #c99aa2;
+}.page-shop .red-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.85;
+  color: #6a4a4f;
+}.page-shop .red-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}.page-shop .red-tag {
+  margin-right: 7px;
+  font-size: 10px;
+  color: #c8102e;
+}.page-shop .product-bottom {
+  display: flex;
+  align-items: center;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 0.5px dashed #f0dcdf;
+}.page-shop .help {
+  flex: 1;
+  min-width: 0;
+  padding-right: 9px;
+}.page-shop .help-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: #c8102e;
+}.page-shop .help-text {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: #8a7478;
+}.page-shop .product-add {
+  padding: 0 11px;
+  height: 31px;
+}.page-shop .shop-note {
+  margin-top: 13px;
+  padding: 11px;
+  border: 0.5px solid #f4e2e4;
+  background: #fffaf8;
+}.page-shop .shop-note-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8d0a1d;
+}.page-shop .shop-note-text {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.75;
+  color: #8a7478;
+}
+
+
+/* ===== pages/cart/cart.wxss（作用域 .device） ===== */
+.device .cart-page {
+  padding-bottom: 95px;
+}.device .cart-hero {
+  padding: 15px 14px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #b70d26 0%, #920a1e 62%, #740616 100%);
+  box-shadow: 0 7px 15px rgba(140, 9, 28, 0.2);
+}.device .cart-hero-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+}.device .cart-hero-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+}.device .select-row {
+  display: flex;
+  align-items: center;
+  margin: 13px 3px 8px;
+}.device .check {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  border: 1px solid #e6b9c2;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  color: #ffffff;
+  background: #ffffff;
+}.device .check-on {
+  border-color: #c8102e;
+  background: #c8102e;
+}.device .select-text {
+  font-size: 12px;
+  color: #5f4a4e;
+}.device .select-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: #a08b8f;
+}.device .cart-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 10px;
+}.device .cart-img {
+  flex-shrink: 0;
+  width: 75px;
+  height: 84px;
+  border-radius: 6px;
+}.device .cart-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 8px;
+}.device .cart-name {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c1d20;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}.device .cart-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9a8589;
+}.device .cart-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 5px;
+}.device .cart-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #c8102e;
+}.device .stepper {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 0.5px solid #efd9dd;
+  border-radius: 499.5px;
+}.device .step-btn {
+  width: 26px;
+  height: 24px;
+  font-size: 13px;
+  line-height: 24px;
+  text-align: center;
+  color: #8d0a1d;
+  background: #fff7f8;
+}.device .step-num {
+  width: 32px;
+  font-size: 12px;
+  line-height: 24px;
+  text-align: center;
+  color: #3a2a2d;
+}.device .cart-del {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #b09a9e;
+}.device .empty {
+  margin-top: 12px;
+  padding: 29px 15px 24px;
+  text-align: center;
+}.device .empty-img {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+}.device .empty-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2c1d20;
+}.device .empty-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #9a8589;
+}.device .empty-btn {
+  width: 160px;
+  height: 38px;
+  margin: 14px auto 0;
+  font-size: 13px;
+}.device .cart-extra {
+  margin-top: 12px;
+  padding: 3px 12px;
+}.device .extra-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 8px 0;
+}.device .extra-row + .extra-row {
+  border-top: 0.5px dashed #f1dfe2;
+}.device .extra-label {
+  flex-shrink: 0;
+  width: 59px;
+  font-size: 11px;
+  color: #8d0a1d;
+}.device .extra-text {
+  flex: 1;
+  font-size: 11px;
+  line-height: 1.65;
+  color: #8a7478;
+}.device .cart-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  border-top: 0.5px solid #f2dfe2;
+  background: #ffffff;
+  box-shadow: 0 -4px 12px rgba(120, 20, 35, 0.06);
+}.device .bar-left {
+  flex: 1;
+  min-width: 0;
+}.device .bar-price-row {
+  display: flex;
+  align-items: baseline;
+}.device .bar-label {
+  margin-right: 4px;
+  font-size: 11px;
+  color: #8a7478;
+}.device .bar-price {
+  font-size: 19px;
+  font-weight: 700;
+  color: #c8102e;
+}.device .bar-count {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  color: #a08b8f;
+}.device .bar-btn {
+  flex-shrink: 0;
+  height: 42px;
+  margin: 0;
+  padding: 0 23px;
+  border: none;
+  border-radius: 499.5px;
+  font-size: 14px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #d21a37, #a80c24);
+  box-shadow: 0 4px 9px rgba(200, 16, 46, 0.22);
+}.device .bar-btn::after {
+  border: none;
+}
+
+
+/* ===== pages/mine/mine.wxss（作用域 .page-mine） ===== */
+.page-mine .profile {
+  display: flex;
+  align-items: center;
+  padding: 17px 15px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #b70d26 0%, #920a1e 62%, #740616 100%);
+  box-shadow: 0 7px 15px rgba(140, 9, 28, 0.2);
+}.page-mine .avatar {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+}.page-mine .profile-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 12px;
+}.page-mine .profile-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}.page-mine .profile-role {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+}.page-mine .profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}.page-mine .ptag {
+  margin: 3px 6px 0 0;
+  padding: 2px 7px;
+  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 499.5px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.92);
+}.page-mine .stat-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  margin-top: -10px;
+  padding: 12px 6px;
+}.page-mine .stat-item {
+  flex: 1;
+  text-align: center;
+}.page-mine .stat-item + .stat-item {
+  border-left: 0.5px dashed #f0dade;
+}.page-mine .stat-num {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  color: #c8102e;
+}.page-mine .stat-label {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: #9a7a80;
+}.page-mine .menu {
+  padding: 2px 12px;
+}.page-mine .menu-item {
+  display: flex;
+  align-items: center;
+  padding: 13px 0;
+}.page-mine .menu-item + .menu-item {
+  border-top: 0.5px dashed #f1dfe2;
+}.page-mine .menu-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-right: 9px;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 28px;
+  text-align: center;
+  color: #c8102e;
+  background: #fdecef;
+}.page-mine .menu-name {
+  flex: 1;
+  font-size: 13px;
+  color: #2c1d20;
+}.page-mine .menu-extra {
+  margin-right: 5px;
+  font-size: 11px;
+  color: #a08b8f;
+}.page-mine .menu-arrow {
+  font-size: 15px;
+  color: #c7b2b5;
+}.page-mine .panel {
+  margin-top: 10px;
+  padding: 12px;
+}.page-mine .panel-title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8d0a1d;
+}.page-mine .order {
+  padding: 8px 0;
+}.page-mine .order + .order {
+  border-top: 0.5px dashed #f1dfe2;
+}.page-mine .order-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}.page-mine .order-no {
+  font-size: 11px;
+  color: #9a8589;
+}.page-mine .order-goods {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #3a2a2d;
+}.page-mine .order-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}.page-mine .order-date {
+  font-size: 10px;
+  color: #a08b8f;
+}.page-mine .order-amount {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #c8102e;
+}.page-mine .fp {
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 0;
+}.page-mine .fp-dot {
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  margin: 8px 8px 0 2px;
+  border-radius: 50%;
+  background: #c8102e;
+}.page-mine .fp-info {
+  flex: 1;
+}.page-mine .fp-name {
+  display: block;
+  font-size: 12.5px;
+  color: #3a2a2d;
+}.page-mine .fp-date {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  color: #a08b8f;
+}.page-mine .about-line {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: #6f585c;
+}.page-mine .panel-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: #9a8589;
+}.page-mine .footer {
+  margin-top: 23px;
+  text-align: center;
+}.page-mine .footer-brand {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #c8102e;
+}.page-mine .footer-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: #a08b8f;
+}
+
+
+/* ============================================================
+   3. 复刻补充：滚动条、按钮重置、占位图、结算栏定位
+   ============================================================ */
+button { font-family: inherit; line-height: normal; -webkit-appearance: none; appearance: none; }
+button::after { border: none; }
+.filter-scroll { overflow-x: auto; scrollbar-width: none; }
+.filter-scroll::-webkit-scrollbar { display: none; }
+.ph-img { display: block; border: 0; }
+.ph { isolation: isolate; }
+.ph-label { z-index: 2; }
+.page-cart .cart-bar { position: absolute; }
+#cartBar.cart-bar { position: absolute; left: 0; right: 0; bottom: 34px; padding: 9px 12px; }
+.tabbar, .nav-back, .tab-item, .capsule { -webkit-user-select: none; user-select: none; }
+
+@media (max-width: 430px) {
+  body { padding: 0; display: block; background: #fdf6f3; }
+  .device {
+    width: 100vw; height: 100vh; height: 100dvh; border-radius: 0;
+    box-shadow: none;
+  }
+  .notch { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="device" id="device">
+
+  <div class="notch"></div>
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="sb-time">9:41</span>
+    <span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="#fff" aria-hidden="true">
+        <rect x="0" y="7.5" width="3" height="3.5" rx="1"></rect>
+        <rect x="4.5" y="5.5" width="3" height="5.5" rx="1"></rect>
+        <rect x="9" y="3" width="3" height="8" rx="1"></rect>
+        <rect x="13.5" y="0" width="3" height="11" rx="1"></rect>
+      </svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+        <path d="M1 4.2C4.9 1 11.1 1 15 4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"></path>
+        <path d="M3.6 6.8C6.2 4.7 9.8 4.7 12.4 6.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"></path>
+        <path d="M6.2 9.3C7.3 8.4 8.7 8.4 9.8 9.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"></path>
+        <circle cx="8" cy="11" r="1" fill="#fff"></circle>
+      </svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+        <rect x="0.6" y="0.6" width="20" height="10.8" rx="2.6" stroke="#fff" stroke-width="1.1" opacity=".9"></rect>
+        <rect x="2.2" y="2.2" width="16.8" height="7.6" rx="1.4" fill="#fff"></rect>
+        <path d="M22 4.2v3.6c1-.3 1.6-1 1.6-1.8S23 4.5 22 4.2z" fill="#fff" opacity=".9"></path>
+      </svg>
+    </span>
+  </div>
+
+  <!-- 微信导航栏 -->
+  <div class="nav-bar">
+    <div class="nav-back" data-act="back">‹</div>
+    <div class="nav-title" id="navTitle">红韵川陕</div>
+    <div class="capsule">
+      <div class="half"><span class="cp-dots"><i></i><i></i><i></i></span></div>
+      <div class="sep"></div>
+      <div class="half"><span class="cp-ring"></span></div>
+    </div>
+  </div>
+
+  <!-- 页面容器 -->
+  <div class="screen" id="screen">
+    <div class="page page-index active" id="page-index"></div>
+    <div class="page page-story" id="page-story"></div>
+    <div class="page page-tour" id="page-tour"></div>
+    <div class="page page-shop" id="page-shop"></div>
+    <div class="page page-cart" id="page-cart"></div>
+    <div class="page page-mine" id="page-mine"></div>
+  </div>
+
+  <!-- 购物车结算栏（页面级 fixed → 设备内绝对定位） -->
+  <div class="cart-bar" id="cartBar"></div>
+
+  <!-- tabBar -->
+  <div class="tabbar" id="tabbar">
+    <div class="tab-item on" data-act="tab" data-page="index">首页</div>
+    <div class="tab-item" data-act="tab" data-page="story">红色文化</div>
+    <div class="tab-item" data-act="tab" data-page="tour">文旅导览</div>
+    <div class="tab-item" data-act="tab" data-page="shop">老区商城</div>
+  </div>
+
+  <!-- Home Indicator -->
+  <div class="bottom-safe"><div class="home-bar"></div></div>
+
+  <!-- Toast / Modal -->
+  <div class="toast" id="toast"></div>
+  <div class="modal-mask" id="modalMask">
+    <div class="modal-box">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-content" id="modalContent"></div>
+      <input class="modal-input" id="modalInput" type="text" placeholder="">
+      <div class="modal-btns">
+        <div class="modal-btn" data-act="modal-cancel">取消</div>
+        <div class="modal-btn confirm" data-act="modal-ok" id="modalOk">确定</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ==========================================================
+   数据：与小程序各 Page 的 data / 常量保持一致
+   ========================================================== */
+const STATS = [
+  { value: '6', label: '红色故事' },
+  { value: '8', label: '红色旧址' },
+  { value: '8', label: '助农好物' },
+  { value: '120+', label: '联结农户' }
+];
+const NAVS = [
+  { key: 'story', icon: '文', name: '红色文化', desc: '读懂川陕苏区' },
+  { key: 'tour',  icon: '游', name: '文旅导览', desc: '纯文字红色路线' },
+  { key: 'shop',  icon: '商', name: '老区商城', desc: '山珍与手作' },
+  { key: 'cart',  icon: '车', name: '购物车',   desc: '本地缓存模拟' }
+];
+const FEATURED_STORY = {
+  era: '苏区创建', place: '巴中 · 通江',
+  title: '红旗漫卷巴山：川陕苏区的诞生',
+  summary: '1932 年冬，红四方面军转战入川，在通江、南江、巴中一带点燃革命火种，建立起川陕革命根据地。',
+  keywords: ['川陕苏区', '红四方面军', '通江']
+};
+const FEATURED_GOODS = [
+  { id: 1, name: '通江银耳', origin: '巴中市通江县', spec: '100g / 袋', price: 68, unit: '袋', coverLabel: '通江银耳', oneLine: '川陕苏区首府 · 空山坝下的段木银耳' },
+  { id: 3, name: '苍溪红心猕猴桃', origin: '广元市苍溪县', spec: '12 枚 / 盒', price: 45, unit: '盒', coverLabel: '苍溪猕猴桃', oneLine: '红军渡旁 · 强渡嘉陵江的红色土地' },
+  { id: 6, name: '空山高山土豆', origin: '巴中市通江县', spec: '2.5kg / 袋', price: 19.9, unit: '袋', coverLabel: '空山土豆', oneLine: '空山坝大捷 · 高山老品种土豆' }
+];
+const STEPS = [
+  { num: '01', title: '读一段红色故事', desc: '在故事页了解川陕苏区的创建、战斗与长征出发。' },
+  { num: '02', title: '走一条红色路线', desc: '按文字导览串联巴中、通江、南江、苍溪的旧址。' },
+  { num: '03', title: '带一份老区好物', desc: '在商城下单山珍与手作，让一次购买连接一个农户。' }
+];
+
+const STORIES = [
+  {
+    id: 1, cat: '苏区创建', era: '苏区创建', place: '巴中 · 通江',
+    title: '红旗漫卷巴山：川陕苏区的诞生', coverLabel: '川陕苏区',
+    summary: '1932 年冬，红四方面军转战入川，在通江、南江、巴中一带点燃革命火种，建立起川陕革命根据地。',
+    keywords: ['川陕苏区', '红四方面军', '通江'],
+    detail: [
+      '1932 年 12 月，红四方面军主力从鄂豫皖根据地出发，越过秦岭、大巴山，进入川北。依托通江、南江、巴中的山高林密与群众基础，红军迅速打开局面。',
+      '1933 年初，川陕省苏维埃政府在通江成立，通江成为川陕苏区的首府。根据地在较短时间内扩展到二十余县，成为土地革命战争时期重要的革命根据地之一。',
+      '在这里，打土豪、分田地、办学校、建医院，红色政权把翻身解放的希望带进巴山深处的村村寨寨。',
+      '今天的通江，红军街、红四方面军总指挥部旧址仍然保存，成为人们回望这段历史的窗口。'
+    ],
+    goods: ['通江银耳', '空山高山土豆']
+  },
+  {
+    id: 2, cat: '武装斗争', era: '武装斗争', place: '通江 · 空山坝',
+    title: '空山坝上：一场以少胜多的反击战', coverLabel: '空山坝大捷',
+    summary: '1933 年，红军在空山坝一带迎击川军进攻，凭借山地险要与群众支援，取得反“三路围攻”的关键胜利。',
+    keywords: ['空山坝大捷', '反三路围攻', '群众支前'],
+    detail: [
+      '空山坝位于通江县北部的高山台地，四面山势陡峭，是天然的屏障。',
+      '1933 年 5 月，川军对川陕苏区发动“三路围攻”。红军采取收紧阵地、诱敌深入的战法，将敌军引入空山坝地区，集中兵力实施反击。',
+      '战斗最紧张的时候，当地群众冒着炮火为红军送粮、送水、抬担架，山间小路成了补给线。',
+      '空山坝大捷扭转了反“三路围攻”的战局，也让“军民同心”成为川陕苏区最鲜明的底色。'
+    ],
+    goods: ['通江银耳', '空山高山土豆']
+  },
+  {
+    id: 3, cat: '武装斗争', era: '武装斗争', place: '南江 · 巴山深处',
+    title: '巴山游击队：主力撤离后的坚守', coverLabel: '巴山游击队',
+    summary: '1935 年红军主力西进后，留守的战士与地方武装组成巴山游击队，在极其艰苦的条件下坚持斗争。',
+    keywords: ['巴山游击队', '南江', '不胜不休'],
+    detail: [
+      '1935 年春，红四方面军撤离川陕根据地，踏上长征路。部分伤病员、地方武装和群众骨干留在巴山，组成游击队继续斗争。',
+      '他们熟悉山林，依靠石洞、密林和群众的掩护，与敌军反复周旋；粮食短缺时，野菜、树皮都成了口粮。',
+      '在长达数年的艰苦岁月里，巴山游击队始终没有放下旗帜。今天，南江的纪念馆里还陈列着他们用过的枪械与物件。',
+      '“不胜不休”的信念，就这样留在巴山的山谷之间。'
+    ],
+    goods: ['南江核桃', '巴山富硒茶']
+  },
+  {
+    id: 4, cat: '长征出发', era: '长征出发', place: '苍溪 · 红军渡',
+    title: '强渡嘉陵江：从苍溪渡口走向长征', coverLabel: '红军渡',
+    summary: '1935 年春，红四方面军从苍溪一带的嘉陵江渡口强渡西进，踏上长征之路，“红军渡”由此得名。',
+    keywords: ['红军渡', '强渡嘉陵江', '长征'],
+    detail: [
+      '1935 年 3 月，红四方面军为策应中央红军，决定强渡嘉陵江，向川西发展。苍溪塔山湾一带的渡口，成为重要的出发点之一。',
+      '渡江前，红军战士征集船只、扎制木筏，在夜色与江雾的掩护下集结。渡江开始后，突击队率先登岸，迅速撕开防线。',
+      '此后，红军一路西进，开始了艰苦卓绝的长征。苍溪的百姓把这段记忆刻进地名——“红军渡”。',
+      '今天，渡口旧址与纪念设施静静立在江边，江水东流，故事仍在传唱。'
+    ],
+    goods: ['苍溪红心猕猴桃']
+  },
+  {
+    id: 5, cat: '精神传承', era: '精神传承', place: '巴中 · 南龛山',
+    title: '将帅碑林：把名字刻进山河', coverLabel: '将帅碑林',
+    summary: '川陕苏区将帅碑林坐落于巴中南龛山，碑刻记录着曾在川陕苏区战斗过的将帅与红军将士。',
+    keywords: ['将帅碑林', '南龛', '铭记'],
+    detail: [
+      '川陕革命根据地鼎盛时期，大批红军将士在巴山蜀水间战斗、负伤、成长。',
+      '位于巴中南龛山的川陕苏区将帅碑林，以碑刻的方式留下他们的姓名、生平与题词，让后来者可以按名字寻找一段历史。',
+      '碑林不是冰冷的石头。每一块碑背后，都是一个青年离家、翻山越岭、把生命交给信仰的选择。',
+      '当我们今天走进碑林，读到的不只是姓名，更是一种把个人命运与乡土、国家连在一起的担当。'
+    ],
+    goods: ['巴中手工挂面', '恩阳芦笋']
+  },
+  {
+    id: 6, cat: '精神传承', era: '精神传承', place: '通江 · 川陕苏区',
+    title: '巾帼不让须眉：川陕苏区的妇女力量', coverLabel: '妇女独立团',
+    summary: '1933 年，川陕苏区组建妇女武装，后发展为妇女独立团，她们运输、护理、警戒，撑起苏区的“半边天”。',
+    keywords: ['妇女独立团', '巾帼', '支前'],
+    detail: [
+      '在川陕苏区，大批妇女走出家门，参加识字班、担架队、运输队，也拿起枪参加战斗。',
+      '1933 年，妇女武装在通江组建，之后发展为妇女独立团。她们翻山越岭运送物资、照顾伤员、警戒后方，在艰苦环境中承担起大量工作。',
+      '“妇女能顶半边天”，在巴山的红色岁月里不是一句口号，而是无数普通女性用脚板与肩膀写下的答案。',
+      '今天，老区的许多合作社由女性带头人经营，红色精神在新的产业里延续。'
+    ],
+    goods: ['通江银耳', '巴山富硒茶']
+  }
+];
+const STORY_CATS = ['全部', '苏区创建', '武装斗争', '长征出发', '精神传承'];
+const PRINCIPLES = ['智勇坚定', '排难创新', '团结奋斗', '不胜不休'];
+
+const SITES = [
+  {
+    id: 1, name: '川陕革命根据地博物馆', city: '巴中', level: '全国爱国主义教育示范基地',
+    intro: '以川陕革命根据地历史为主题的综合类博物馆，位于巴中城区，通过文物、照片与文献系统展示川陕苏区的创建、发展与斗争历程。',
+    highlights: ['红军石刻标语与文献原件', '川陕苏区货币、证件与实物', '按历史阶段陈列的专题展厅'],
+    tips: '位于巴中城区，可与南龛山将帅碑林同日安排；请提前查询开放时间与预约要求，参观时保持安静。',
+    duration: '约 1.5 小时', goods: ['巴中手工挂面', '恩阳芦笋']
+  },
+  {
+    id: 2, name: '川陕苏区将帅碑林', city: '巴中', level: '红色文化纪念设施',
+    intro: '坐落于巴中市巴州区南龛山，以碑刻、题词和雕像记录曾在川陕苏区战斗的将帅与红军将士，是了解川陕苏区人物群像的重要场所。',
+    highlights: ['将帅碑刻与题词', '南龛山红色文化氛围', '与博物馆同城呼应'],
+    tips: '与川陕革命根据地博物馆距离较近，建议同一天步行或短途乘车串联参观。',
+    duration: '约 1 小时', goods: ['巴中手工挂面', '恩阳芦笋']
+  },
+  {
+    id: 3, name: '红四方面军总指挥部旧址纪念馆', city: '通江', level: '全国重点文物保护单位',
+    intro: '位于通江县城，旧址建筑群保存完整，是红四方面军总指挥部所在地，也是川陕苏区首府历史的重要见证。',
+    highlights: ['总指挥部旧址院落', '红军街历史街区', '苏区时期革命文物'],
+    tips: '位于通江县城中心，周边餐饮住宿便利；参观后可步行前往红军街，感受苏区首府的街巷格局。',
+    duration: '约 1.5 小时', goods: ['通江银耳', '空山高山土豆']
+  },
+  {
+    id: 4, name: '毛浴古镇', city: '通江', level: '历史文化名镇 · 红色旧址',
+    intro: '毛浴古镇三面环水，街巷依山就势。1933 年红四方面军在此召开政治工作会议，古镇至今保留红军石刻标语与革命旧址。',
+    highlights: ['红军石刻标语', '政治工作会议旧址', '临河古镇街巷'],
+    tips: '古镇临河，雨天石板路湿滑，请穿防滑鞋；古镇内多为居民生活区，参观时请勿喧哗。',
+    duration: '约 1.5 小时', goods: ['通江银耳', '空山高山土豆']
+  },
+  {
+    id: 5, name: '川陕革命根据地红军烈士陵园（王坪）', city: '通江', level: '全国爱国主义教育示范基地',
+    intro: '位于通江县沙溪镇王坪村，长眠着数以万计的红军烈士，是缅怀川陕苏区牺牲将士的重要纪念地。',
+    highlights: ['烈士墓区与无名烈士纪念园', '铁血丹心主题广场', '红军烈士集墓'],
+    tips: '陵园为庄重纪念场所，请着装得体、保持安静，不嬉闹、不攀爬纪念设施；开放时间与预约方式以官方公告为准。',
+    duration: '约 2 小时', goods: ['通江银耳', '空山高山土豆']
+  },
+  {
+    id: 6, name: '恩阳古镇', city: '巴中', level: '历史文化名镇 · 革命旧址群',
+    intro: '恩阳古镇保存着较完整的明清街巷与川陕苏区时期的革命旧址群，红色记忆与古镇生活在这里交织。',
+    highlights: ['川陕苏区革命旧址群', '红军石刻与标语', '临河古街与码头文化'],
+    tips: '古镇街区免费开放，部分院落为居民住宅，请尊重当地生活秩序；节假日人流较多，建议错峰出行。',
+    duration: '约 2 小时', goods: ['恩阳芦笋', '巴中手工挂面']
+  },
+  {
+    id: 7, name: '红军渡 · 西武当山景区', city: '苍溪', level: '红色旅游经典景区',
+    intro: '位于苍溪县嘉陵江畔，是红四方面军强渡嘉陵江的重要渡口纪念地，“红军渡”之名由此而来。',
+    highlights: ['红军渡口遗址', '强渡嘉陵江纪念设施', '嘉陵江山水景观'],
+    tips: '景区临江，请注意水边安全；从苍溪县城出发距离较近，建议白天前往，返程预留充足时间。',
+    duration: '约 2 小时', goods: ['苍溪红心猕猴桃']
+  },
+  {
+    id: 8, name: '巴山游击队纪念馆', city: '南江', level: '红色文化纪念场馆',
+    intro: '位于南江县，集中展示巴山游击队在红军主力撤离后坚持斗争的历史，是了解川陕苏区后期斗争的重要窗口。',
+    highlights: ['巴山游击队史料陈列', '游击斗争实物与场景', '南江红色记忆'],
+    tips: '南江地处山区，道路弯多，建议白天行车；参观前请确认开放时间，山区天气多变，注意保暖。',
+    duration: '约 1 小时', goods: ['南江核桃', '巴山富硒茶']
+  }
+];
+const CITIES = ['全部', '巴中', '通江', '南江', '苍溪'];
+const PLAN = [
+  { day: 'DAY 1', title: '巴中城区 · 红色记忆', desc: '川陕革命根据地博物馆 → 川陕苏区将帅碑林 → 恩阳古镇，返回巴中城区住宿。' },
+  { day: 'DAY 2', title: '通江 · 苏区首府', desc: '红四方面军总指挥部旧址纪念馆 → 毛浴古镇 → 川陕革命根据地红军烈士陵园（王坪），宿通江县城。' },
+  { day: 'DAY 3', title: '南江 / 苍溪 · 自主选择', desc: '返程若走南江，可参观巴山游击队纪念馆；若走苍溪，可前往红军渡景区。请按实际交通安排二选一。' }
+];
+const TRAVEL_TIPS = [
+  '山区公路弯道多，建议白天出行，注意车速并合理安排休息。',
+  '纪念馆、陵园多需提前预约，开放时间以官方公告为准。',
+  '烈士陵园内请保持安静，不喧哗、不嬉戏，尊重纪念设施。',
+  '本页不含地图，出行前请使用正规地图应用查询路线与班次。'
+];
+
+const PRODUCTS = [
+  {
+    id: 1, name: '通江银耳', category: '山珍', origin: '巴中市通江县', spec: '100g / 袋', price: 68, oldPrice: 88,
+    farmer: '通江县空山银耳种植专业合作社', sold: 1260, coverLabel: '通江银耳',
+    redStory: '通江是川陕苏区首府。1932 年冬，红四方面军转战入川，在通江、南江、巴中一带建立川陕革命根据地。银耳生长的陈河、空山一带，正是当年红军战斗与行军的山乡。',
+    redTags: ['川陕苏区首府', '空山坝', '段木栽培'],
+    helpNote: '订单收购价高于市场均价，合作社按比例反哺村集体。'
+  },
+  {
+    id: 2, name: '南江核桃', category: '山珍', origin: '巴中市南江县', spec: '500g / 袋', price: 32, oldPrice: 39,
+    farmer: '南江县桥亭核桃专业合作社', sold: 860, coverLabel: '南江核桃',
+    redStory: '南江是巴山游击队坚持斗争的地方。红军主力撤离川陕根据地后，留守队伍在南江、通江交界的巴山深处艰苦周旋。今天的核桃林，就长在这片留下红军足迹的山坡上。',
+    redTags: ['巴山游击队', '光雾山', '林下经济'],
+    helpNote: '优先收购山区农户与留守老人家庭的山核桃，现收现结。'
+  },
+  {
+    id: 3, name: '苍溪红心猕猴桃', category: '果蔬', origin: '广元市苍溪县', spec: '12 枚 / 盒', price: 45, oldPrice: 58,
+    farmer: '苍溪县猕猴桃种植合作社', sold: 980, coverLabel: '苍溪猕猴桃',
+    redStory: '1935 年春，红四方面军从苍溪塔山湾一带的嘉陵江渡口强渡西进，踏上长征路，“红军渡”由此得名。渡口旁的果园，如今结出红心猕猴桃。',
+    redTags: ['红军渡', '强渡嘉陵江', '地理标志'],
+    helpNote: '按果径分级收购，小果也保底收购，减少农户损耗。'
+  },
+  {
+    id: 4, name: '恩阳芦笋', category: '果蔬', origin: '巴中市恩阳区', spec: '500g / 袋', price: 26.8, oldPrice: 32,
+    farmer: '恩阳区芦笋种植家庭农场', sold: 640, coverLabel: '恩阳芦笋',
+    redStory: '恩阳古镇是川陕苏区的重要集镇，至今保存着革命旧址群与红军石刻标语。古镇外的芦笋基地，把红色街区与绿色产业连在了一起。',
+    redTags: ['恩阳古镇', '革命旧址', '绿色蔬菜'],
+    helpNote: '基地优先聘用本地留守妇女，按日结算务工收入。'
+  },
+  {
+    id: 5, name: '巴山富硒茶', category: '茶饮', origin: '巴中市南江县', spec: '250g / 罐', price: 79, oldPrice: 98,
+    farmer: '南江县光雾山茶叶专业合作社', sold: 520, coverLabel: '巴山富硒茶',
+    redStory: '南江光雾山一带留下过红军活动的足迹。高山云雾间的一垄垄茶园，由老区群众亲手管护，采茶季里满山都是茶香。',
+    redTags: ['光雾山', '高山云雾', '富硒'],
+    helpNote: '鲜叶当日收购、当日结算，茶农不用等账期。'
+  },
+  {
+    id: 6, name: '空山高山土豆', category: '粮油', origin: '巴中市通江县', spec: '2.5kg / 袋', price: 19.9, oldPrice: 25,
+    farmer: '通江县空山高山蔬菜合作社', sold: 1580, coverLabel: '空山土豆',
+    redStory: '1933 年 5 月，红军在通江空山坝一带迎击川军“三路围攻”，当地群众冒着炮火送粮、抬担架支援前线。今天，空山坝的高山土豆仍是这片土地最朴实的收成。',
+    redTags: ['空山坝大捷', '反三路围攻', '高山种植'],
+    helpNote: '高山老品种，按个头分拣，农户直发。'
+  },
+  {
+    id: 7, name: '平昌青花椒', category: '山珍', origin: '巴中市平昌县', spec: '200g / 袋', price: 25.8, oldPrice: 30,
+    farmer: '平昌县青花椒种植专业合作社', sold: 730, coverLabel: '平昌青花椒',
+    redStory: '平昌是刘伯坚烈士的故乡。这位早年投身革命的共产党人，曾长期在革命军队中从事政治工作，1935 年英勇就义。花椒的麻香里，藏着老区人的坚韧。',
+    redTags: ['刘伯坚故里', '平昌', '山地种植'],
+    helpNote: '合作社统一烘干、分级，减少中间环节。'
+  },
+  {
+    id: 8, name: '巴中手工挂面', category: '手作', origin: '巴中市巴州区', spec: '800g / 盒', price: 24.8, oldPrice: 29,
+    farmer: '巴州区老区手工挂面作坊', sold: 460, coverLabel: '手工挂面',
+    redStory: '巴中是川陕苏区腹地。根据地时期，老区群众节衣缩食支援红军，把口粮送往前线。手工挂面细长筋道，是老区人逢年过节待客的体面。',
+    redTags: ['川陕苏区腹地', '手工制作', '老区味道'],
+    helpNote: '传统手工制作，订单式生产，帮助作坊稳定增收。'
+  }
+];
+const SHOP_CATS = ['全部', '山珍', '果蔬', '粮油', '茶饮', '手作'];
+
+const USER = { nickName: '红韵乡创体验官', role: '2026 大赛 · 数字乡村服务赛道', points: 260 };
+const ORDERS = [
+  { id: 1, no: 'HYCS20260301001', goods: '通江银耳 100g × 1', status: '已完成', date: '2026-03-01', amount: '68.00' },
+  { id: 2, no: 'HYCS20260412002', goods: '苍溪红心猕猴桃 12 枚 × 2', status: '待发货', date: '2026-04-12', amount: '90.00' },
+  { id: 3, no: 'HYCS20260505003', goods: '空山高山土豆 2.5kg × 1', status: '已签收', date: '2026-05-05', amount: '19.90' }
+];
+const FOOTPRINTS = [
+  { name: '川陕革命根据地博物馆', city: '巴中', date: '2026-02-18' },
+  { name: '红四方面军总指挥部旧址纪念馆', city: '通江', date: '2026-03-22' },
+  { name: '红军渡 · 西武当山景区', city: '苍溪', date: '2026-04-19' }
+];
+
+const NAV_TITLES = {
+  index: '红韵川陕', story: '红色文化', tour: '文旅导览',
+  shop: '老区商城', cart: '购物车', mine: '个人中心'
+};
+const TAB_PAGES = ['index', 'story', 'tour', 'shop'];
+
+/* ==========================================================
+   本地缓存（模拟 wx.setStorageSync）
+   ========================================================== */
+const CART_KEY = 'hycs_cart';
+const Storage = {
+  _fallback: {},
+  get(k) { try { const v = localStorage.getItem(k); return v === null ? this._fallback[k] : v; } catch (e) { return this._fallback[k]; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { this._fallback[k] = v; } }
+};
+function getCart() {
+  try { const c = JSON.parse(Storage.get(CART_KEY)); return Array.isArray(c) ? c : []; }
+  catch (e) { return []; }
+}
+function saveCart(cart) { Storage.set(CART_KEY, JSON.stringify(cart)); }
+function addToCart(product, count) {
+  const num = count || 1;
+  const cart = getCart();
+  const idx = cart.findIndex(function (item) { return item.id === product.id; });
+  if (idx > -1) {
+    cart[idx].count += num;
+    cart[idx].checked = true;
+  } else {
+    cart.push({
+      id: product.id, name: product.name, price: product.price, spec: product.spec,
+      origin: product.origin, coverLabel: product.coverLabel || '老区好物',
+      count: num, checked: true
+    });
+  }
+  saveCart(cart);
+  return cart.reduce(function (s, i) { return s + i.count; }, 0);
+}
+function cartCount() { return getCart().reduce(function (s, i) { return s + i.count; }, 0); }
+
+/* ==========================================================
+   页面状态
+   ========================================================== */
+const state = {
+  page: 'index', prevTab: 'index',
+  storyCat: '全部', storyActive: 1,
+  tourCity: '全部', shopCat: '全部',
+  showOrders: false, showFootprint: false, showAbout: false,
+  scroll: {}
+};
+
+const esc = function (s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+};
+const ph = function (label, cls) {
+  return '<div class="ph ' + (cls || '') + '"><div class="ph-img"></div><span class="ph-label">' + esc(label) + '</span></div>';
+};
+
+/* ==========================================================
+   页面模板（WXML → HTML）
+   ========================================================== */
+const T = {};
+
+T.index = function () {
+  var cc = cartCount();
+  return '<div class="container">'
+    + '<div class="hero">'
+      + '<div class="hero-top">'
+        + '<span class="hero-eyebrow">2026 四川省大学生农业创意设计大赛 · 数字乡村服务赛道</span>'
+        + '<span class="hero-seal">红韵乡创</span>'
+      + '</div>'
+      + '<span class="hero-title">红韵川陕</span>'
+      + '<span class="hero-sub">川陕革命老区红色助农小程序</span>'
+      + '<span class="hero-desc">以红色文化为魂，以老区好物为桥——读懂川陕苏区，走进巴山人家。</span>'
+      + '<div class="hero-chips">'
+        + '<span class="hero-chip">红色文化传播</span><span class="hero-chip">老区产业助农</span><span class="hero-chip">乡村文旅导览</span>'
+      + '</div>'
+    + '</div>'
+
+    + '<div class="stat-row card">'
+      + STATS.map(function (i) {
+          return '<div class="stat-item"><span class="stat-num">' + esc(i.value) + '</span><span class="stat-label">' + esc(i.label) + '</span></div>';
+        }).join('')
+    + '</div>'
+
+    + '<div class="section-head"><span class="section-title">红韵导航</span><span class="section-sub">文化 · 文旅 · 助农</span></div>'
+    + '<div class="grid">'
+      + NAVS.map(function (i) {
+          return '<div class="grid-item" data-act="nav" data-key="' + i.key + '">'
+            + '<div class="grid-icon">' + esc(i.icon) + '</div>'
+            + '<span class="grid-name">' + esc(i.name) + '</span>'
+            + '<span class="grid-desc">' + esc(i.desc) + '</span>'
+            + (i.key === 'cart' && cc > 0 ? '<span class="grid-badge">' + cc + '</span>' : '')
+          + '</div>';
+        }).join('')
+    + '</div>'
+
+    + '<div class="section-head"><span class="section-title">今日红色故事</span><span class="section-sub" data-act="tab" data-page="story">全部故事 ›</span></div>'
+    + '<div class="story-card card" data-act="tab" data-page="story">'
+      + ph('故事封面占位', 'story-cover')
+      + '<div class="story-body">'
+        + '<div class="story-meta"><span class="tag tag-red">' + esc(FEATURED_STORY.era) + '</span><span class="story-place">' + esc(FEATURED_STORY.place) + '</span></div>'
+        + '<span class="story-title">' + esc(FEATURED_STORY.title) + '</span>'
+        + '<span class="story-summary">' + esc(FEATURED_STORY.summary) + '</span>'
+        + '<div class="story-keywords">' + FEATURED_STORY.keywords.map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join('') + '</div>'
+      + '</div>'
+    + '</div>'
+
+    + '<div class="section-head"><span class="section-title">老区好物精选</span><span class="section-sub" data-act="tab" data-page="shop">进入商城 ›</span></div>'
+    + '<div class="goods-list">'
+      + FEATURED_GOODS.map(function (i) {
+          return '<div class="goods-item card">'
+            + ph(i.coverLabel, 'goods-cover')
+            + '<div class="goods-info">'
+              + '<span class="goods-name">' + esc(i.name) + '</span>'
+              + '<span class="goods-origin">' + esc(i.origin) + ' · ' + esc(i.spec) + '</span>'
+              + '<span class="goods-red">红色背景：' + esc(i.oneLine) + '</span>'
+              + '<div class="goods-foot">'
+                + '<div class="goods-price"><span class="price"><span class="price-symbol">¥</span>' + i.price + '</span><span class="price-unit">/' + esc(i.unit) + '</span></div>'
+                + '<button class="btn-add" data-act="add" data-id="' + i.id + '">加购</button>'
+              + '</div>'
+            + '</div>'
+          + '</div>';
+        }).join('')
+    + '</div>'
+
+    + '<div class="section-head"><span class="section-title">红韵助农三步走</span><span class="section-sub">文化引流 · 消费助农</span></div>'
+    + '<div class="steps card">'
+      + STEPS.map(function (i) {
+          return '<div class="step"><div class="step-num">' + i.num + '</div><div class="step-info">'
+            + '<span class="step-title">' + esc(i.title) + '</span><span class="step-desc">' + esc(i.desc) + '</span></div></div>';
+        }).join('')
+    + '</div>'
+
+    + '<div class="why card">'
+      + '<span class="why-title">为什么在商城讲红色故事？</span>'
+      + '<span class="why-text">大赛主题“红韵乡创”以红色文化传播为主线，农产品售卖作为产业落地手段。每一款老区好物，都从一段红色历史里走来——让购买成为一次了解老区的入口。</span>'
+      + '<div class="why-tags"><span class="why-tag">红色文化传播</span><span class="why-tag">老区产业落地</span><span class="why-tag">乡村数字服务</span></div>'
+    + '</div>'
+
+    + '<div class="mine-entry card" data-act="go" data-page="mine">'
+      + ph('我', 'mine-avatar')
+      + '<div class="mine-info"><span class="mine-title">个人中心</span><span class="mine-desc">查看模拟订单、助农积分与红色足迹</span></div>'
+      + '<span class="mine-arrow">›</span>'
+    + '</div>'
+
+    + '<div class="mock-note">本小程序为竞赛 Demo 原型：无后端服务器、无微信真实支付，全部业务数据为本地 Mock，购物车使用 wx.setStorageSync 缓存。</div>'
+  + '</div>';
+};
+
+T.story = function () {
+  var list = state.storyCat === '全部' ? STORIES : STORIES.filter(function (i) { return i.cat === state.storyCat; });
+  return '<div class="container">'
+    + '<div class="story-hero">'
+      + '<span class="sh-label">红色文化 · 川陕记忆</span>'
+      + '<span class="sh-title">把红色故事讲给更多人听</span>'
+      + '<span class="sh-desc">从苏区创建到长征出发，六个片段，串起川陕革命老区的精神脉络。</span>'
+      + '<div class="sh-meta"><span>6 篇故事</span><span class="sh-dot">·</span><span>纯文字内容</span></div>'
+    + '</div>'
+
+    + '<div class="filter-scroll"><div class="filter-row">'
+      + STORY_CATS.map(function (c) {
+          return '<span class="chip ' + (state.storyCat === c ? 'chip-on' : '') + '" data-act="story-cat" data-cat="' + esc(c) + '">' + esc(c) + '</span>';
+        }).join('')
+    + '</div></div>'
+
+    + '<div class="story-list">'
+      + list.map(function (i) {
+          var open = state.storyActive === i.id;
+          return '<div class="story card">'
+            + '<div class="story-head" data-act="story-toggle" data-id="' + i.id + '">'
+              + ph(i.coverLabel, 'story-thumb')
+              + '<div class="story-head-info">'
+                + '<div class="story-meta"><span class="tag tag-red">' + esc(i.era) + '</span><span class="story-place">' + esc(i.place) + '</span></div>'
+                + '<span class="story-name">' + esc(i.title) + '</span>'
+                + '<span class="story-sum">' + esc(i.summary) + '</span>'
+              + '</div>'
+              + '<span class="story-toggle">' + (open ? '收起' : '展开') + '</span>'
+            + '</div>'
+            + (open ? '<div class="story-detail">'
+                + i.detail.map(function (p) { return '<span class="story-p">' + esc(p) + '</span>'; }).join('')
+                + '<div class="story-keys">' + i.keywords.map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join('') + '</div>'
+                + '<div class="story-goods"><span class="story-goods-label">这片红土地上的好物</span><div class="story-goods-chips">'
+                  + i.goods.map(function (g) { return '<span class="goods-chip" data-act="tab" data-page="shop">' + esc(g) + '</span>'; }).join('')
+                + '</div></div>'
+              + '</div>' : '')
+          + '</div>';
+        }).join('')
+    + '</div>'
+
+    + '<div class="section-head"><span class="section-title">红军军训词</span><span class="section-sub">1933 · 通江毛浴镇</span></div>'
+    + '<div class="principle card"><div class="principle-grid">'
+      + PRINCIPLES.map(function (p) { return '<div class="principle-item"><span class="principle-word">' + esc(p) + '</span></div>'; }).join('')
+      + '</div><span class="principle-text">1933 年，红四方面军在通江毛浴镇召开政治工作会议，提出“智勇坚定、排难创新、团结奋斗、不胜不休”的军训词。今天，这十六个字仍是川陕老区最响亮的精神回响。</span></div>'
+
+    + '<div class="section-head"><span class="section-title">从故事到产业</span></div>'
+    + '<div class="link-card card" data-act="tab" data-page="shop">'
+      + '<div class="link-left"><span class="link-title">故事听完了，去老区商城看看</span><span class="link-desc">每一款商品都附有【产地红色背景】介绍，让消费成为了解老区的入口。</span></div>'
+      + '<span class="link-arrow">›</span>'
+    + '</div>'
+
+    + '<div class="mock-note">本页史料用于竞赛 Demo 展示，表述力求准确；具体史实、时间与数字请以权威史料及纪念场馆官方信息为准。</div>'
+  + '</div>';
+};
+
+T.tour = function () {
+  var list = state.tourCity === '全部' ? SITES : SITES.filter(function (i) { return i.city === state.tourCity; });
+  return '<div class="container">'
+    + '<div class="notice"><div class="notice-icon">文</div><div class="notice-body">'
+      + '<span class="notice-title">纯文字导览 · 不含地图</span>'
+      + '<span class="notice-desc">本页只以文字介绍红色旧址与游览提示，不绘制、不引入任何地图；出行路线请使用正规地图应用查询。</span>'
+    + '</div></div>'
+
+    + '<div class="filter-scroll"><div class="filter-row">'
+      + CITIES.map(function (c) {
+          return '<span class="chip ' + (state.tourCity === c ? 'chip-on' : '') + '" data-act="tour-city" data-city="' + esc(c) + '">' + esc(c) + '</span>';
+        }).join('')
+    + '</div></div>'
+
+    + '<span class="site-count">当前展示 ' + list.length + ' 处红色旧址（Mock 数据）</span>'
+
+    + list.map(function (i, idx) {
+        return '<div class="site card">'
+          + '<div class="site-head"><div class="site-index">' + (idx + 1) + '</div>'
+            + '<div class="site-head-info"><div class="site-name-row"><span class="site-name">' + esc(i.name) + '</span><span class="tag tag-red">' + esc(i.city) + '</span></div>'
+            + '<span class="site-level">' + esc(i.level) + '</span></div></div>'
+          + '<span class="site-intro">' + esc(i.intro) + '</span>'
+          + '<div class="site-block"><span class="block-title">文字看点</span>'
+            + i.highlights.map(function (h) { return '<div class="point"><span class="point-dot"></span><span class="point-text">' + esc(h) + '</span></div>'; }).join('')
+          + '</div>'
+          + '<div class="site-tips"><span class="tips-title">游览提示</span><span class="tips-text">' + esc(i.tips) + '</span></div>'
+          + '<div class="site-foot"><span class="foot-duration">建议游览 ' + esc(i.duration) + '</span><div class="foot-goods">'
+            + '<span class="foot-goods-label">周边好物：</span>'
+            + i.goods.map(function (g) { return '<span class="goods-chip" data-act="tab" data-page="shop">' + esc(g) + '</span>'; }).join('')
+          + '</div></div>'
+        + '</div>';
+      }).join('')
+
+    + '<div class="section-head"><span class="section-title">三日文字线路建议</span><span class="section-sub">仅文字 · 无地图</span></div>'
+    + '<div class="plan card">'
+      + PLAN.map(function (i) {
+          return '<div class="plan-day"><div class="plan-tag">' + i.day + '</div><div class="plan-body">'
+            + '<span class="plan-title">' + esc(i.title) + '</span><span class="plan-desc">' + esc(i.desc) + '</span></div></div>';
+        }).join('')
+    + '</div>'
+
+    + '<div class="section-head"><span class="section-title">出行提示</span></div>'
+    + '<div class="travel-tips card">'
+      + TRAVEL_TIPS.map(function (t, idx) {
+          return '<div class="tip-row"><span class="tip-index">' + (idx + 1) + '</span><span class="tip-text">' + esc(t) + '</span></div>';
+        }).join('')
+    + '</div>'
+    + '<div class="mock-note">本页信息为竞赛 Demo 文字示例，开放时间、预约方式、交通班次等请以官方发布为准；页面不包含地图，避免问题地图风险。</div>'
+  + '</div>';
+};
+
+T.shop = function () {
+  var cc = cartCount();
+  var list = state.shopCat === '全部' ? PRODUCTS : PRODUCTS.filter(function (i) { return i.category === state.shopCat; });
+  return '<div class="container shop-page">'
+    + '<div class="shop-hero">'
+      + '<div class="shop-hero-top"><div class="shop-hero-left">'
+        + '<span class="shop-title">老区商城</span><span class="shop-sub">每一份订单，都连接一个老区家庭</span>'
+      + '</div>'
+      + '<div class="cart-chip" data-act="go" data-page="cart"><span class="cart-chip-icon">车</span><span class="cart-chip-text">购物车</span>'
+        + (cc > 0 ? '<span class="cart-chip-count">' + cc + '</span>' : '')
+      + '</div></div>'
+      + '<div class="shop-badges"><span class="shop-badge">每款商品均含产地红色背景介绍</span><span class="shop-badge">本地 Mock 数据</span></div>'
+    + '</div>'
+
+    + '<div class="filter-scroll"><div class="filter-row">'
+      + SHOP_CATS.map(function (c) {
+          return '<span class="chip ' + (state.shopCat === c ? 'chip-on' : '') + '" data-act="shop-cat" data-cat="' + esc(c) + '">' + esc(c) + '</span>';
+        }).join('')
+    + '</div></div>'
+    + '<span class="product-count">共 ' + list.length + ' 款老区好物</span>'
+
+    + list.map(function (i) {
+        return '<div class="product card">'
+          + '<div class="product-top">'
+            + ph('图片占位', 'product-img')
+            + '<div class="product-info">'
+              + '<div class="product-title-row"><span class="product-name">' + esc(i.name) + '</span><span class="tag tag-red">' + esc(i.category) + '</span></div>'
+              + '<span class="product-line">产地：' + esc(i.origin) + '</span>'
+              + '<span class="product-line">规格：' + esc(i.spec) + '</span>'
+              + '<span class="product-line">助农主体：' + esc(i.farmer) + '</span>'
+              + '<div class="product-price-row"><span class="price"><span class="price-symbol">¥</span>' + i.price + '</span>'
+                + '<span class="price-old">¥' + i.oldPrice + '</span><span class="sold">已助农 ' + i.sold + ' 份</span></div>'
+            + '</div>'
+          + '</div>'
+          + '<div class="red-box"><div class="red-box-head"><span class="red-seal">红</span><div class="red-title-wrap">'
+            + '<span class="red-title">产地红色背景</span><span class="red-sub">RED STORY OF ORIGIN</span></div></div>'
+            + '<span class="red-text">' + esc(i.redStory) + '</span>'
+            + '<div class="red-tags">' + i.redTags.map(function (t) { return '<span class="red-tag">#' + esc(t) + '</span>'; }).join('') + '</div>'
+          + '</div>'
+          + '<div class="product-bottom"><div class="help"><span class="help-label">助农说明</span><span class="help-text">' + esc(i.helpNote) + '</span></div>'
+            + '<button class="btn-add product-add" data-act="add" data-id="' + i.id + '">加入购物车</button>'
+          + '</div>'
+        + '</div>';
+      }).join('')
+
+    + '<div class="shop-note card"><span class="shop-note-title">关于价格与助农</span>'
+      + '<span class="shop-note-text">页面价格为竞赛 Demo 模拟价，不构成真实商品报价；助农说明为 Mock 文案，用于展示“红色文化传播 + 老区产业落地”的产品思路。</span></div>'
+    + '<div class="mock-note">本商城无后端、无真实支付；加入购物车与结算均为本地模拟，购物车数据保存在 wx.setStorageSync 缓存中。</div>'
+  + '</div>';
+};
+
+function cartData() {
+  var items = getCart().map(function (i) {
+    return Object.assign({}, i, { checked: typeof i.checked === 'boolean' ? i.checked : true });
+  });
+  var checked = items.filter(function (i) { return i.checked; });
+  return {
+    items: items,
+    total: checked.reduce(function (s, i) { return s + i.price * i.count; }, 0).toFixed(2),
+    totalCount: items.reduce(function (s, i) { return s + i.count; }, 0),
+    checkedCount: checked.reduce(function (s, i) { return s + i.count; }, 0),
+    allChecked: items.length > 0 && checked.length === items.length
+  };
+}
+
+T.cart = function () {
+  var d = cartData();
+  return '<div class="container cart-page">'
+    + '<div class="cart-hero"><span class="cart-hero-title">我的助农购物车</span>'
+      + '<span class="cart-hero-sub">本地缓存 · 模拟结算，不涉及真实支付</span></div>'
+
+    + (d.items.length > 0
+      ? '<div class="select-row"><div class="check ' + (d.allChecked ? 'check-on' : '') + '" data-act="cart-all">' + (d.allChecked ? '✓' : '') + '</div>'
+        + '<span class="select-text">全选</span><span class="select-count">共 ' + d.totalCount + ' 件 · 已选 ' + d.checkedCount + ' 件</span></div>'
+        + '<div class="cart-list">'
+          + d.items.map(function (i) {
+              return '<div class="cart-item card">'
+                + '<div class="check ' + (i.checked ? 'check-on' : '') + '" data-act="cart-toggle" data-id="' + i.id + '">' + (i.checked ? '✓' : '') + '</div>'
+                + ph(i.coverLabel, 'cart-img')
+                + '<div class="cart-info">'
+                  + '<span class="cart-name">' + esc(i.name) + '</span>'
+                  + '<span class="cart-meta">' + esc(i.origin) + ' · ' + esc(i.spec) + '</span>'
+                  + '<div class="cart-row"><span class="cart-price">¥' + i.price + '</span>'
+                    + '<div class="stepper"><div class="step-btn" data-act="cart-step" data-id="' + i.id + '" data-delta="-1">−</div>'
+                    + '<span class="step-num">' + i.count + '</span>'
+                    + '<div class="step-btn" data-act="cart-step" data-id="' + i.id + '" data-delta="1">+</div></div></div>'
+                  + '<span class="cart-del" data-act="cart-remove" data-id="' + i.id + '">移除</span>'
+                + '</div>'
+              + '</div>';
+            }).join('')
+        + '</div>'
+        + '<div class="cart-extra card">'
+          + '<div class="extra-row"><span class="extra-label">数据说明</span><span class="extra-text">购物车数据保存在本机缓存中，清除小程序缓存后会一并清空。</span></div>'
+          + '<div class="extra-row"><span class="extra-label">结算方式</span><span class="extra-text">竞赛 Demo 采用模拟结算，不唤起微信支付。</span></div>'
+        + '</div>'
+      : '<div class="empty card">'
+        + ph('购物车占位图', 'empty-img')
+        + '<span class="empty-title">购物车还是空的</span>'
+        + '<span class="empty-sub">去老区商城挑一份来自巴山的山珍与手作</span>'
+        + '<button class="btn-red empty-btn" data-act="tab" data-page="shop">去老区商城</button>'
+      + '</div>')
+
+    + '<div class="mock-note">购物车使用 wx.setStorageSync 本地持久化；删除小程序或清理缓存会导致数据丢失。</div>'
+  + '</div>';
+};
+
+T.cartBar = function () {
+  var d = cartData();
+  if (d.items.length === 0) return '';
+  return '<div class="bar-left"><div class="bar-price-row"><span class="bar-label">合计</span><span class="bar-price">¥' + d.total + '</span></div>'
+    + '<span class="bar-count">已选 ' + d.checkedCount + ' 件</span></div>'
+    + '<button class="bar-btn" data-act="cart-checkout">结算（模拟）</button>';
+};
+
+T.mine = function () {
+  var cc = cartCount();
+  return '<div class="container">'
+    + '<div class="profile">'
+      + ph('头像', 'avatar')
+      + '<div class="profile-info"><span class="profile-name">' + esc(USER.nickName) + '</span>'
+        + '<span class="profile-role">' + esc(USER.role) + '</span>'
+        + '<div class="profile-tags"><span class="ptag">数字乡村服务</span><span class="ptag">红色文化传播</span></div></div>'
+    + '</div>'
+
+    + '<div class="stat-row card">'
+      + '<div class="stat-item"><span class="stat-num">3</span><span class="stat-label">模拟订单</span></div>'
+      + '<div class="stat-item"><span class="stat-num">' + cc + '</span><span class="stat-label">购物车</span></div>'
+      + '<div class="stat-item"><span class="stat-num">' + USER.points + '</span><span class="stat-label">助农积分</span></div>'
+    + '</div>'
+
+    + '<div class="section-head"><span class="section-title">我的服务</span><span class="section-sub">本地 Mock 数据</span></div>'
+    + '<div class="menu card">'
+      + menuItem('车', '我的购物车', cc + ' 件', '›', 'go', 'cart')
+      + menuItem('单', '我的订单', state.showOrders ? '收起' : '3 笔', state.showOrders ? '⌃' : '›', 'panel', 'orders')
+      + menuItem('分', '助农积分', USER.points + ' 分', '›', 'points', '')
+      + menuItem('迹', '红色足迹', state.showFootprint ? '收起' : '3 处', state.showFootprint ? '⌃' : '›', 'panel', 'footprint')
+      + menuItem('介', '关于本项目与大赛', state.showAbout ? '收起' : '', state.showAbout ? '⌃' : '›', 'panel', 'about')
+      + menuItem('清', '清除本地缓存', '', '›', 'clear', '')
+      + menuItem('言', '意见反馈', '', '›', 'feedback', '')
+    + '</div>'
+
+    + (state.showOrders ? '<div class="panel card"><span class="panel-title">模拟订单</span>'
+        + ORDERS.map(function (i) {
+            return '<div class="order"><div class="order-top"><span class="order-no">' + i.no + '</span><span class="tag tag-red">' + esc(i.status) + '</span></div>'
+              + '<span class="order-goods">' + esc(i.goods) + '</span>'
+              + '<div class="order-bottom"><span class="order-date">' + i.date + '</span><span class="order-amount">¥' + i.amount + '</span></div></div>';
+          }).join('')
+        + '<span class="panel-note">订单为本地 Mock 数据，不涉及真实交易。</span></div>' : '')
+
+    + (state.showFootprint ? '<div class="panel card"><span class="panel-title">红色足迹（模拟）</span>'
+        + FOOTPRINTS.map(function (i) {
+            return '<div class="fp"><span class="fp-dot"></span><div class="fp-info"><span class="fp-name">' + esc(i.name) + '</span>'
+              + '<span class="fp-date">' + i.date + ' · ' + esc(i.city) + '</span></div></div>';
+          }).join('')
+        + '<span class="panel-note">足迹记录为演示数据，用于展示“文旅导览—到访—助农”的闭环设想。</span></div>' : '')
+
+    + (state.showAbout ? '<div class="panel card"><span class="panel-title">关于红韵川陕</span>'
+        + [
+          '项目名称：红韵川陕——川陕革命老区红色助农小程序',
+          '赛事：2026 四川省大学生农业创意设计大赛',
+          '赛道：数字乡村服务',
+          '主题：红韵乡创——红色文化传播为主线，农产品售卖作为产业落地手段',
+          '技术：原生微信小程序（WXML / WXSS / JS / JSON）',
+          '数据：无后端服务器、无微信真实支付，全部业务数据为本地 Mock',
+          '缓存：购物车使用 wx.setStorageSync 本地存储'
+        ].map(function (l) { return '<span class="about-line">' + esc(l) + '</span>'; }).join('')
+        + '<span class="panel-note">红色史料与旧址信息用于竞赛 Demo 展示，请以权威资料及场馆公告为准。</span></div>' : '')
+
+    + '<div class="footer"><span class="footer-brand">红韵川陕</span>'
+      + '<span class="footer-desc">红色文化传播 · 老区产业助农 · 数字乡村服务</span></div>'
+  + '</div>';
+};
+
+function menuItem(icon, name, extra, arrow, act, val) {
+  return '<div class="menu-item" data-act="' + act + '" data-val="' + val + '">'
+    + '<span class="menu-icon">' + icon + '</span>'
+    + '<span class="menu-name">' + esc(name) + '</span>'
+    + '<span class="menu-extra">' + esc(extra) + '</span>'
+    + '<span class="menu-arrow">' + arrow + '</span></div>';
+}
+
+/* ==========================================================
+   渲染 / 路由
+   ========================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var screenEl = $('screen'), deviceEl = $('device');
+
+function renderPage(p) {
+  $('page-' + p).innerHTML = T[p]();
+}
+
+function renderChrome() {
+  var p = state.page;
+  var isTab = TAB_PAGES.indexOf(p) > -1;
+  $('navTitle').textContent = NAV_TITLES[p];
+  deviceEl.classList.toggle('sub-page', !isTab);
+  $('tabbar').classList.toggle('hidden', !isTab);
+  var tabs = $('tabbar').querySelectorAll('.tab-item');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle('on', tabs[i].dataset.page === p);
+  }
+  // 购物车结算栏
+  var bar = $('cartBar');
+  if (p === 'cart' && getCart().length > 0) {
+    bar.innerHTML = T.cartBar();
+    bar.classList.add('show');
+  } else {
+    bar.classList.remove('show');
+    bar.innerHTML = '';
+  }
+}
+
+function refresh(p) {
+  var keep = screenEl.scrollTop;
+  renderPage(p);
+  renderChrome();
+  screenEl.scrollTop = keep;
+}
+
+function switchTab(p) {
+  if (TAB_PAGES.indexOf(p) === -1) return;
+  state.scroll[state.page] = screenEl.scrollTop;
+  state.page = p;
+  state.prevTab = p;
+  showPage(p);
+}
+function navigateTo(p) {
+  state.scroll[state.page] = screenEl.scrollTop;
+  state.page = p;
+  showPage(p);
+}
+function goBack() {
+  state.scroll[state.page] = screenEl.scrollTop;
+  switchTab(state.prevTab);
+}
+function showPage(p) {
+  var pages = screenEl.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  renderPage(p);                       // 模拟小程序 onShow 刷新
+  $('page-' + p).classList.add('active');
+  renderChrome();
+  screenEl.scrollTop = state.scroll[p] || 0;
+}
+
+/* ==========================================================
+   Toast / Modal（模拟 wx.showToast / wx.showModal）
+   ========================================================== */
+var toastTimer = null;
+function showToast(title, icon) {
+  var el = $('toast');
+  el.innerHTML = (icon === 'success' ? '<span class="t-icon"></span>' : '') + '<span>' + esc(title) + '</span>';
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+}
+var modalOkHandler = null;
+function showModal(opt) {
+  $('modalTitle').textContent = opt.title || '';
+  $('modalContent').textContent = opt.content || '';
+  $('modalOk').textContent = opt.confirmText || '确定';
+  var input = $('modalInput');
+  if (opt.editable) {
+    input.style.display = 'block';
+    input.value = '';
+    input.placeholder = opt.placeholderText || '';
+  } else {
+    input.style.display = 'none';
+  }
+  modalOkHandler = opt.success || null;
+  $('modalMask').classList.add('show');
+}
+function closeModal(confirmed) {
+  $('modalMask').classList.remove('show');
+  var val = $('modalInput').value;
+  var h = modalOkHandler;
+  modalOkHandler = null;
+  if (confirmed && h) h({ confirm: true, content: val });
+}
+
+/* ==========================================================
+   交互（事件委托，对应各 Page 的 bindtap）
+   ========================================================== */
+deviceEl.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]');
+  if (!el) return;
+  var act = el.dataset.act;
+  var id, delta, items, product;
+
+  switch (act) {
+    case 'tab':
+      switchTab(el.dataset.page);
+      break;
+
+    case 'go':
+      navigateTo(el.dataset.page);
+      break;
+
+    case 'back':
+      goBack();
+      break;
+
+    case 'nav': {
+      var key = el.dataset.key;
+      if (key === 'cart' || key === 'mine') navigateTo(key);
+      else switchTab(key);
+      break;
+    }
+
+    case 'add': {
+      id = Number(el.dataset.id);
+      product = FEATURED_GOODS.concat(PRODUCTS).find(function (i) { return i.id === id; });
+      if (!product) return;
+      addToCart(product, 1);
+      refresh(state.page);
+      showToast('已加入购物车', 'success');
+      break;
+    }
+
+    case 'story-cat': {
+      state.storyCat = el.dataset.cat;
+      var sl = state.storyCat === '全部' ? STORIES : STORIES.filter(function (i) { return i.cat === state.storyCat; });
+      state.storyActive = sl.length ? sl[0].id : 0;
+      refresh('story');
+      break;
+    }
+
+    case 'story-toggle': {
+      id = Number(el.dataset.id);
+      state.storyActive = state.storyActive === id ? 0 : id;
+      refresh('story');
+      break;
+    }
+
+    case 'tour-city':
+      state.tourCity = el.dataset.city;
+      refresh('tour');
+      break;
+
+    case 'shop-cat':
+      state.shopCat = el.dataset.cat;
+      refresh('shop');
+      break;
+
+    case 'cart-all': {
+      var d0 = cartData();
+      var next = !d0.allChecked;
+      items = d0.items.map(function (i) { return Object.assign({}, i, { checked: next }); });
+      saveCart(items);
+      refresh('cart');
+      break;
+    }
+
+    case 'cart-toggle': {
+      id = Number(el.dataset.id);
+      items = cartData().items.map(function (i) {
+        return Object.assign({}, i, { checked: i.id === id ? !i.checked : i.checked });
+      });
+      saveCart(items);
+      refresh('cart');
+      break;
+    }
+
+    case 'cart-step': {
+      id = Number(el.dataset.id);
+      delta = Number(el.dataset.delta);
+      items = cartData().items.map(function (i) {
+        if (i.id !== id) return i;
+        return Object.assign({}, i, { count: Math.max(1, i.count + delta) });
+      });
+      saveCart(items);
+      refresh('cart');
+      break;
+    }
+
+    case 'cart-remove': {
+      id = Number(el.dataset.id);
+      showModal({
+        title: '移除商品',
+        content: '确定从购物车移除这件老区好物吗？',
+        success: function () {
+          items = cartData().items.filter(function (i) { return i.id !== id; });
+          saveCart(items);
+          refresh('cart');
+          showToast('已移除', 'none');
+        }
+      });
+      break;
+    }
+
+    case 'cart-checkout': {
+      var dc = cartData();
+      if (dc.checkedCount === 0) { showToast('请先选择商品', 'none'); return; }
+      showModal({
+        title: '模拟下单',
+        content: '本 Demo 不接入微信支付。确认后将模拟下单，并从购物车移除已选商品。',
+        confirmText: '确认下单',
+        success: function () {
+          items = cartData().items.filter(function (i) { return !i.checked; });
+          saveCart(items);
+          refresh('cart');
+          showToast('模拟下单成功', 'success');
+        }
+      });
+      break;
+    }
+
+    case 'panel': {
+      var v = el.dataset.val;
+      if (v === 'orders') state.showOrders = !state.showOrders;
+      if (v === 'footprint') state.showFootprint = !state.showFootprint;
+      if (v === 'about') state.showAbout = !state.showAbout;
+      refresh('mine');
+      break;
+    }
+
+    case 'points':
+      showToast('助农积分 260（Demo）', 'none');
+      break;
+
+    case 'clear':
+      showModal({
+        title: '清除本地缓存',
+        content: '将清空购物车等本地模拟数据，确定继续吗？',
+        success: function () {
+          saveCart([]);
+          refresh('mine');
+          showToast('本地缓存已清除', 'none');
+        }
+      });
+      break;
+
+    case 'feedback':
+      showModal({
+        title: '意见反馈',
+        content: '',
+        editable: true,
+        placeholderText: '写下你的建议（Demo 模拟，不会上传）',
+        success: function (res) {
+          if (res.confirm && res.content) showToast('已记录（本地演示）', 'none');
+        }
+      });
+      break;
+
+    case 'modal-cancel':
+      closeModal(false);
+      break;
+
+    case 'modal-ok':
+      closeModal(true);
+      break;
+  }
+});
+
+/* 初始化（对应 App.onLaunch + 首页 onShow） */
+if (Storage.get(CART_KEY) === undefined) saveCart([]);
+renderPage('index');
+showPage('index');
+</script>
+</body>
+</html>
